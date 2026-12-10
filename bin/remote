@@ -181,7 +181,7 @@ def run(cmd, *args, **kwargs):
 def run_with_localecho(cmd, *args, **kwargs):
     localecho = shutil.which('localecho')
     if localecho:
-        return run(localecho + cmd, *args, **kwargs)
+        return run([localecho] + cmd, *args, **kwargs)
     return run(cmd, *args, **kwargs)
 
 def run_async(cmd, *args, **kwargs):
