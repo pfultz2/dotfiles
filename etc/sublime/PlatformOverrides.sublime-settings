@@ -1,0 +1,8 @@
+{
+    "osx": {
+        "font_size": 12
+    },
+    "linux": {
+        "font_size": 10
+    }
+}
