@@ -178,6 +178,12 @@ def run(cmd, *args, **kwargs):
     show_command(cmd)
     return subprocess.run(cmd, *args, **kwargs)
 
+def run_with_localecho(cmd, *args, **kwargs):
+    localecho = shutil.which('localecho')
+    if localecho:
+        return run([localecho] + cmd, *args, **kwargs)
+    return run(cmd, *args, **kwargs)
+
 def run_async(cmd, *args, **kwargs):
     show_command(cmd)
     return subprocess.Popen(cmd, *args, **kwargs)
@@ -202,7 +208,7 @@ def et(_args):
     args = parse_connect_args(_args)
     server = start_server(args.host)
     print('port', server.server_address[1])
-    r = run(connect_et(args.et, args.host, local_port=server.server_address[1], remote_port=args.remote_port, rmate_port=args.rmate_port, cwd=args.directory)).returncode
+    r = run_with_localecho(connect_et(args.et, args.host, local_port=server.server_address[1], remote_port=args.remote_port, rmate_port=args.rmate_port, cwd=args.directory)).returncode
     server.shutdown()
     return r
 
@@ -211,7 +217,7 @@ def ssh(_args):
     args = parse_connect_args(_args)
     server = start_server(args.host)
     print('port', server.server_address[1])
-    r = run(connect_ssh(args.host, local_port=server.server_address[1], remote_port=args.remote_port, rmate_port=args.rmate_port, cwd=args.directory)).returncode
+    r = run_with_localecho(connect_ssh(args.host, local_port=server.server_address[1], remote_port=args.remote_port, rmate_port=args.rmate_port, cwd=args.directory)).returncode
     server.shutdown()
     return r
 
@@ -234,13 +240,13 @@ def mosh(_args):
 @command
 def rssh(_args):
     args = parse_connect_args(_args)
-    r = run(connect_ssh(args.host, rmate_port=args.rmate_port)).returncode
+    r = run_with_localecho(connect_ssh(args.host, rmate_port=args.rmate_port)).returncode
     return r
 
 @command
 def ret(_args):
     args = parse_connect_args(_args)
-    r = run(connect_et(args.et, args.host, rmate_port=args.rmate_port)).returncode
+    r = run_with_localecho(connect_et(args.et, args.host, rmate_port=args.rmate_port)).returncode
     return r
 
 @command

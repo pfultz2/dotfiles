@@ -153,11 +153,18 @@
     ]
   },
   "respondToBashCommands": false,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
+  },
   "alwaysThinkingEnabled": true,
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "xhigh"
+    },
+    "claude-fable-5-1": {
+      "effortLevel": "high"
     },
     "claude-fable-5-2": {
       "effortLevel": "high"
@@ -171,5 +178,6 @@
   "theme": "dark-ansi",
   "switchModelsOnFlag": false,
   "remoteControlAtStartup": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "hasCompletedOnboarding": true
 }

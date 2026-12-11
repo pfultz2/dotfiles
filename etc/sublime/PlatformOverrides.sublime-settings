@@ -4,5 +4,7 @@
     },
     "linux": {
         "font_size": 10
+    },
+    "windows": {
     }
 }

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+_remote_hosts() {
+    # Leave out /etc/hosts entries (localhost, ip6-*) so only ssh config and known_hosts are offered
+    local COMP_KNOWN_HOSTS_WITH_HOSTFILE=
+    _known_hosts_real -a -- "$1"
+}
+
+_remote() {
+    local cur prev words cword
+    _init_completion || return
+
+    if ((cword == 1)); then
+        COMPREPLY=($(compgen -W 'et ssh mosh ret rssh rmosh pull push mount clangd' -- "$cur"))
+        return
+    fi
+
+    case ${words[1]} in
+        et|ssh|mosh|ret|rssh|rmosh)
+            case $prev in
+                -J|--jump-host)
+                    _remote_hosts "$cur" ;;
+                -m|--rmate-port|-p|--remote-port|-d|--directory|--et|--mosh)
+                    ;;
+                *)
+                    if [[ $cur == -* ]]; then
+                        COMPREPLY=($(compgen -W '--rmate-port --remote-port --directory --jump-host --et --mosh' -- "$cur"))
+                    else
+                        _remote_hosts "$cur"
+                    fi ;;
+            esac ;;
+        pull|push)
+            if [[ $cur == -* ]]; then
+                COMPREPLY=($(compgen -W '--delete --all --quiet --shallow' -- "$cur"))
+            else
+                _filedir
+            fi ;;
+    esac
+}
+complete -F _remote remote

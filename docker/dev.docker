@@ -37,6 +37,7 @@ RUN apt-get install -y \
     git \
     gpg \
     iputils-ping \
+    jq \
     less \
     liblzma-dev \
     ltrace \
@@ -72,7 +73,7 @@ RUN npm install -g n
 RUN n 22
 
 RUN npm install -g @github/copilot
-RUN npm install -g @openai/codex
+# RUN npm install -g @openai/codex
 RUN npm install -g @anthropic-ai/claude-code
 
 RUN mkdir -p /opt/cursor-agent
