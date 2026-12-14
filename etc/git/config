@@ -39,9 +39,11 @@
     branch-remote-fetch = !"branch=$(git branch-name \"$1\") && git config branch.\"$branch\".remote || echo origin #"
     branch-remote-push  = !"branch=$(git branch-name \"$1\") && git config branch.\"$branch\".pushRemote || git config remote.pushDefault || git branch-remote-fetch #"
     set-upstream = !git branch --set-upstream-to=origin/`git symbolic-ref --short HEAD`
-    u = !git branch --set-upstream-to=origin/`git symbolic-ref --short HEAD`
+    track-origin = !git branch --set-upstream-to=origin/`git symbolic-ref --short HEAD`
+    u = "!f() { b=$(git branch --show-current); r=$(git config \"branch.$b.pushRemote\" || git config remote.pushDefault || git config \"branch.$b.remote\" || echo origin); git fetch \"$r\" && git branch --set-upstream-to=\"$r/$b\"; }; f"
 [push]
     default = current
+	autoSetupRemote = true
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
