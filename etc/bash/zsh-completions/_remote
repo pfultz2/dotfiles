@@ -1,0 +1,63 @@
+#compdef remote
+
+# _ssh_hosts is not used because it skips ~/.ssh/config hosts whenever _hosts finds a match
+(( $+functions[_remote_hosts] )) ||
+_remote_hosts() {
+    local -a config_hosts expl
+    local key value ret=1
+    if [[ -r ~/.ssh/config ]]; then
+        while read -r key value; do
+            [[ $key == (#i)host ]] && config_hosts+=(${${=value}:#*[*?!]*})
+        done < ~/.ssh/config
+    fi
+    _hosts "$@" && ret=0
+    _wanted hosts expl host compadd -M 'm:{a-zA-Z}={A-Za-z} r:|.=* r:|=*' "$@" -a config_hosts && ret=0
+    return ret
+}
+
+local curcontext=$curcontext state line ret=1
+typeset -A opt_args
+
+_arguments -C '1:command:->command' '*::argument:->argument' && ret=0
+
+case $state in
+    command)
+        local -a commands=(
+            'et:connect with Eternal Terminal'
+            'ssh:connect with ssh'
+            'mosh:connect with mosh'
+            'ret:connect with Eternal Terminal, forwarding only the rmate port'
+            'rssh:connect with ssh, forwarding only the rmate port'
+            'rmosh:connect with mosh, forwarding only the rmate port'
+            'pull:copy a path from the remote host into ~/remote'
+            'push:copy a path from ~/remote to the remote host'
+            'mount:print the mounts from ~/.mounts.json'
+            'clangd:run clangd on the remote host'
+        )
+        _describe -t commands command commands && ret=0
+        ;;
+    argument)
+        case $words[1] in
+            et|ssh|mosh|ret|rssh|rmosh)
+                _arguments \
+                    '(-m --rmate-port)'{-m+,--rmate-port=}'[RMATE_PORT on the remote host]:port' \
+                    '(-p --remote-port)'{-p+,--remote-port=}'[SUBLIME_REMOTE_PORT on the remote host]:port' \
+                    '(-d --directory)'{-d+,--directory=}'[directory to start in on the remote host]:directory' \
+                    '(-J --jump-host)'{-J+,--jump-host=}'[jump host for mosh]:host:_remote_hosts' \
+                    '--et=[et command]:command' \
+                    '--mosh=[mosh command]:command' \
+                    '1:host:_remote_hosts' && ret=0
+                ;;
+            pull|push)
+                _arguments \
+                    '(-d --delete)'{-d,--delete}'[delete files missing from the source]' \
+                    '(-a --all)'{-a,--all}'[include files that are normally excluded]' \
+                    '(-q --quiet)'{-q,--quiet}'[less output]' \
+                    '(-s --shallow)'{-s,--shallow}'[only sync the top directory]' \
+                    '1:file:_files' && ret=0
+                ;;
+        esac
+        ;;
+esac
+
+return ret

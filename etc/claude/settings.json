@@ -165,8 +165,12 @@
     },
     "claude-fable-5-1": {
       "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
     }
   },
+  "advisorModel": "fable",
   "autoUpdatesChannel": "stable",
   "minimumVersion": "2.1.80",
   "tui": "fullscreen",
