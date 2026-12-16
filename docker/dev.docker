@@ -93,8 +93,6 @@ RUN mkdir -p /data
 RUN mkdir -p /ccache
 RUN mkdir -p /.bash_history.d
 ENV CCACHE_DIR=/ccache
-ENV CLAUDE_CONFIG_DIR=/claude
-ENV GH_CONFIG_DIR=/gh
 
 # Delete the default ubuntu user provided by ubuntu 24.04 as it may interfere
 # with my user
