@@ -51,3 +51,6 @@ ln -s $DOTFILES/etc/claude/statusline.sh ~/.claude/statusline.sh
 echo "Link iterm2.sh"
 mkdir -p ~/.claude/hooks
 ln -s $DOTFILES/etc/claude/hooks/iterm2.sh ~/.claude/hooks/iterm2.sh
+
+echo "Link kitty"
+ln -s $DOTFILES/etc/kitty ~/.config/kitty

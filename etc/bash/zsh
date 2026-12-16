@@ -124,3 +124,5 @@ source $ZSH/oh-my-zsh.sh
 
 # Make ctr-W work like it does in bash
 WORDCHARS='~!#$%^&*(){}[]<>?.+;-_/\|=@`'
+
+unsetopt SHARE_HISTORY

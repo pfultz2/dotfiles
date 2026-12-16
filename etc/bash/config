@@ -144,6 +144,7 @@ if [ $UNIX ]; then
         fi
         if [[ "$ZSH_VERSION" ]]; then
             setopt APPEND_HISTORY
+            setopt INC_APPEND_HISTORY
         fi
     fi
     export CURRENT_HISTFILE=$HISTFILE
