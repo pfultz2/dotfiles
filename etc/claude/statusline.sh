@@ -4,7 +4,9 @@
 
 input=$(cat)
 
-mapfile -t fields < <(jq -r '
+# Not mapfile: macOS ships bash 3.2, which lacks it.
+fields=()
+while IFS= read -r line; do fields+=("$line"); done < <(jq -r '
     def pct: if . == null then "" else (. + 0.5 | floor | tostring) end;
     .model.display_name // "",
     .effort.level // "",
