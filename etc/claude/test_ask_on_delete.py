@@ -32,7 +32,6 @@ ask_commands = [
     "ls\nrm -rf my_dir",
     'rm -rf "unterminated',
     "find . -name '*.o' -delete",
-    "find /tmp/build -name '*.o' -delete",
     "find . -name '*.o' -exec rm {} +",
     "find . -name '*.o' | xargs rm -f",
     "git rm file.txt",
@@ -67,7 +66,6 @@ ask_commands = [
     "sed -e 's/a/b/' -i file.txt",
     "sed --in-place 's/a/b/' file.txt",
     "sed --in-place=.bak 's/a/b/' file.txt",
-    "sed -i 's/a/b/' /tmp/file.txt",
     "cat file | sed -i 's/a/b/' other.txt",
     "rm -rf",
     "rm -- -weird",
@@ -122,7 +120,6 @@ ask_commands = [
     "ssh host rm -rf /tmp/x",
     "docker exec app rm -rf /data",
     "ls | xargs rm -rf /tmp/x",
-    "find /tmp/x -exec rm -rf /tmp/y \\;",
     "rm -rf $'/tmp/\\x2e\\x2e/etc'",
     "rm -rf /tmp/{.,}./x",
     "rm -rf /tmp/.*/x",
@@ -144,6 +141,130 @@ ask_commands = [
     "cat <<EOF > notes.txt\nfreed $(rm -rf my_dir | wc -l) files\nEOF",
     "rm -rf /tmp/a <<EOF\n$(rm -rf my_dir)\nEOF",
     "cat form.txt | xargs rm",
+    "S=/home/x; rm -rf $S/y",
+    "S=/tmp/x; rm -rf $S/../../home/y",
+    "S=/tmp/x; rm -rf $S/y my_dir",
+    "S=/tmp/x; rm -rf $SRC/y",
+    "S=/tmp/x; rm -rf ${S%/*}/y",
+    "S=/tmp/x; rm -rf '$S/y'",
+    "S='/tmp/x /home/y'; rm -rf $S",
+    "S=$(pwd); rm -rf $S/y",
+    "S=/tmp/x rm -rf $S/y",
+    "S=/tmp/x ./run.sh; rm -rf $S/y",
+    "rm -rf $S/y; S=/tmp/x",
+    "S=/tmp/x; S=/home/x; rm -rf $S/y",
+    "S=/tmp/x; read S; rm -rf $S/y",
+    "S=/tmp/x; unset S; rm -rf $S/y",
+    "S=/tmp/x; source env.sh; rm -rf $S/y",
+    "for S in /tmp/x src; do rm -rf $S; done",
+    "false && S=/tmp/x; rm -rf $S/y",
+    "[ -n \"$S\" ] || S=/tmp/x; rm -rf $S/y",
+    "if false; then S=/tmp/x; fi; rm -rf $S/y",
+    "(S=/tmp/x); rm -rf $S/y",
+    "S=/tmp/x & rm -rf $S/y",
+    "S=/tmp/x; declare -n R=S; R=/home/x; rm -rf $S/y",
+    "S=/tmp/x; N=S; read $N; rm -rf $S/y",
+    "S=/tmp/x; export $(cat .env); rm -rf $S/y",
+    "PWD=/tmp/x; cd /usr; rm -rf $PWD/y",
+    "REPLY=/tmp/x; read; rm -rf $REPLY",
+    "T=$(mktemp -d build.XXXXXX); rm -rf $T",
+    "T=$(mktemp -d /home/x/build.XXXXXX); rm -rf $T",
+    "T=$(mktemp -d -p /home/x); rm -rf $T",
+    "T=$(mktemp -du); cd $T; rm -rf y",
+    "T=$(mktemp -d; pwd); rm -rf $T",
+    "T=$(make tmpdir); rm -rf $T",
+    "T=$(mktemp -d) ./run.sh; rm -rf $T/y",
+    "T=$(mktemp -d); T=src; rm -rf $T",
+    "T=$(mktemp -d); rm -rf $T my_dir",
+    "T=$(mktemp -d); rm -rf $T/../y",
+    "T=$(mktemp -d); cd $T; cd ..; rm -rf y",
+    "T=$(mktemp -d); cd $T/../../tmp/foo && rm -rf y",
+    "T=$(mktemp -d); rm -rf $T; cd $T; rm -rf y",
+    "T=$(mktemp -d); bash -c \"rm -rf $T\"",
+    "IFS=/; cd $(mktemp -d); rm -rf y",
+    "TMPDIR=/nonexistent; T=$(mktemp -d); cd $T; rm -rf y",
+    "PATH=/home/x/bin:$PATH; T=$(mktemp -d); rm -rf $T",
+    "mktemp() { echo /home/x; }; T=$(mktemp -d); rm -rf $T",
+    "alias mktemp='echo /home/x'\nT=$(mktemp -d); rm -rf $T",
+    "source env.sh; T=$(mktemp -d); rm -rf $T",
+    "T=$(mktemp -d >/dev/null); rm -rf $T/y",
+    "T=$(mktemp -d -t build); rm -rf $T/y",
+    "T=$(mktemp -d /tmp/no_such_dir/build.XXXXXX); rm -rf $T/y",
+    "F=$(mktemp); cd $F; rm -rf y",
+    "S=/tmp/x; bash -c 'rm -rf $S/y'",
+    "S=/tmp/x; git -C $S push",
+    "cd /tmp/no_such_dir; ./some_commands; rm -rf some_dir",
+    "mkdir -p /tmp/no_such_dir; rm -rf /tmp/no_such_dir; cd /tmp/no_such_dir; rm -rf *",
+    "rm -rf /tmp/x & mkdir -p /tmp/x; cd /tmp/x; rm -rf y",
+    "cd tmp/no_such_dir; rm -rf y",
+    "cd tmp/build; cd ../..; rm -rf y",
+    "cd tmp/build | true; rm -rf y",
+    "cd src; rm -rf y",
+    "cd /usr; rm -rf sub/tmp/y",
+    "cd /home/x/tmp && rm -rf y",
+    "CDPATH=/home/x; cd tmp/build && rm -rf y",
+    "rm -rf ../tmp/y",
+    "rm -rf ~/tmp/y",
+    "rm -rf /var/tmp/y",
+    "rm -rf tmpfiles/y",
+    "trap 'rm -rf my_dir' EXIT",
+    "trap -- \"rm -rf my_dir\" EXIT INT",
+    "trap 'git push' EXIT",
+    "trap 'sed -i s/a/b/ f' EXIT",
+    "if true; then trap 'rm -rf my_dir' EXIT; fi",
+    "bash -c \"trap 'rm -rf my_dir' EXIT\"",
+    "trap 'trap \"rm -rf my_dir\" EXIT' INT",
+    "T=$(mktemp -d); trap 'rm -rf \"$T\" my_dir' EXIT",
+    "trap 'rm -rf $T/x' EXIT; T=$(mktemp -d)",
+    "trap \"rm -rf $T/x\" EXIT; T=/tmp/x",
+    "T=/tmp/x; trap 'rm -rf $T' EXIT; T=/home/x",
+    "T=/tmp/x; trap 'rm -rf $T' EXIT; source env.sh",
+    "T=/tmp/x; trap 'T=/home/x' INT; rm -rf $T/y",
+    "cd /tmp && trap 'rm -rf y' EXIT; cd /home/x",
+    "trap 'cd /tmp; rm -rf y' EXIT",
+    "trap 'cd /home/x' ERR; cd /tmp && rm -rf y",
+    "trap 'cd /; rm -rf /tmp/x' EXIT TERM; cd /tmp; make; rm -rf build",
+    "trap 'rm -rf /tmp/x' ERR; mkdir -p /tmp/x; cd /tmp/x; rm -rf y",
+    "mkdir -p /tmp/x; ( trap 'rm -rf /tmp/x' EXIT ); cd /tmp/x; rm -rf y",
+    "mkdir -p /tmp/x; trap 'rm -rf /tmp/x' EXIT & cd /tmp/x; rm -rf y",
+    ": $(trap 'rmdir /tmp/x' EXIT); cd /tmp; rm -rf y",
+    "cd /home/x && rm -rf y",
+    "cd /tmp && cd /home/x && rm -rf y",
+    "cd /tmp && cd - && rm -rf y",
+    "cd /tmp && cd && rm -rf y",
+    "cd /tmp && rm -rf ~/y",
+    "cd /tmp && rm -rf /home/x",
+    "cd /tmp && rm -rf ../home/x",
+    "cd /tmp && command cd /home/x && rm -rf y",
+    "cd /tmp && pushd /home/x && rm -rf y",
+    "cd /tmp && source env.sh && rm -rf y",
+    "(cd /tmp); rm -rf y",
+    "cd /tmp | cat; rm -rf y",
+    "cd /tmp & rm -rf y",
+    "cd /tmp && ./server & rm -rf y",
+    "make && cd /tmp; rm -rf y",
+    "make || cd /tmp && rm -rf y",
+    "if make; then cd /tmp; fi; rm -rf y",
+    "cd /tmp; for d in a b; do rm -rf y; cd $d; done",
+    "f() { cd /home/x; }; cd /tmp; f; rm -rf y",
+    "cd /tmp && bash -c 'rm -rf y'",
+    "cd /tmp && ls | xargs rm -rf",
+    "cd /tmp && env -C /home/x rm -rf y",
+    "cd /tmp/repo && git commit -m msg",
+    "sed -i 's/a/b/' /tmp/f src/f",
+    "sed -i -e 's/a/b/' src/f",
+    "sed -i -e 's/a/b/' src/f /tmp/f",
+    "sed -i --expr=s/a/b/ src/f /tmp/f",
+    "sed -i'../../home/x/*' 's/a/b/' /tmp/f",
+    "sed -i $ARGS /tmp/f",
+    "S=/home/x; sed -i 's/a/b/' $S/f",
+    "cd /home/x && sed -i 's/a/b/' f",
+    "find /tmp/x my_dir -delete",
+    "find -L /tmp/x -delete",
+    "find /tmp/x -follow -delete",
+    "find /tmp/x -exec rm -rf my_dir \\;",
+    "find /tmp/x -exec rm {} my_file \\;",
+    "cd /home/x && find . -delete",
 ]
 
 pass_commands = [
@@ -231,6 +352,79 @@ pass_commands = [
     "git log --output log.txt",
     "git status | tee status.txt",
     "git branch -D old",
+    "S=/tmp/some_dir; ./some_commands; rm -rf $S/something",
+    "S=/tmp/x; rm -rf \"$S\"",
+    "S=/tmp/x; rm -rf \"${S}/y\" ${S:?}/z",
+    "S=\"/tmp/x\"\nmake\nrm -rf $S/y",
+    "export S=/tmp/x && make && rm -rf $S/y",
+    "S=/tmp/x; T=$S/y; rm -rf $T",
+    "S=/tmp/x; for i in 1 2; do ./run $i; rm -rf $S/out; done",
+    "make && S=/tmp/x && rm -rf $S/y",
+    "S=/tmp/x; (cd src && make); rm -rf $S/y",
+    "S=/tmp/x; rm -rf $S/y > $S/log",
+    "S=/tmp/x; ls $S",
+    "T=$(mktemp -d); cd $T && make; rm -rf $T",
+    "T=$(mktemp -d); cp -r src \"$T/\"; rm -rf \"$T\"",
+    "T=\"$(mktemp -d)\" && cd \"$T\" && make && rm -rf build",
+    "T=$(mktemp -d); cd $T; make; rm -rf build",
+    "T=`mktemp -d`; rm -rf $T",
+    "T=$(mktemp -d -t build.XXXXXX); rm -rf $T",
+    "T=$(mktemp -d /tmp/build.XXXXXX 2>/dev/null) || exit 1; rm -rf $T/out",
+    "T=$(mktemp -d); bash -c \"ls $T\"; rm -rf $T",
+    "F=$(mktemp); sed -i 's/a/b/' $F; rm $F",
+    "cd $(mktemp -d) && make && rm -rf build",
+    "echo $(mktemp -d)",
+    "cd /tmp; ./some_commands; rm -rf some_dir",
+    "cd /tmp && ./some_commands && rm -rf some_dir",
+    "cd /tmp/no_such_dir && ./some_commands && rm -rf some_dir",
+    "cd /tmp/no_such_dir || exit 1; ./some_commands; rm -rf some_dir",
+    "mkdir -p /tmp/no_such_dir; cd /tmp/no_such_dir; rm -rf some_dir",
+    "mkdir -p /tmp/no_such_dir && cd /tmp/no_such_dir; rm -rf some_dir",
+    "rm -rf /tmp/x; mkdir -p /tmp/x; cd /tmp/x; make; rm -rf y",
+    "cd tmp/build && rm -rf y",
+    "cd tmp/build; rm -rf y",
+    "cd tmp/build; ./some_commands; sed -i 's/a/b/' f; rm -rf some_dir",
+    "cd tmp; cd build; find . -delete",
+    "cd tmp/no_such_dir && rm -rf y",
+    "cd tmp/no_such_dir || exit 1; rm -rf y",
+    "mkdir -p tmp/no_such_dir; cd tmp/no_such_dir; rm -rf y",
+    "S=tmp/build; cd $S; rm -rf y",
+    "cd sub/tmp && rm -rf y",
+    "rm -rf sub/tmp/y",
+    "trap 'echo done' EXIT; make",
+    "trap 'kill $(jobs -p)' EXIT",
+    "trap '' INT",
+    "trap - EXIT",
+    "trap -p EXIT",
+    "trap 'rm -f /tmp/lock' EXIT; make",
+    "trap 'cd /tmp/x && rm -rf y' EXIT",
+    "T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; cd \"$T\"; make",
+    "T=$(mktemp -d); trap \"rm -rf $T\" EXIT INT TERM; cd $T; make; rm -rf build",
+    "T=$(mktemp -d); trap 'cd /; rm -rf \"$T\"' EXIT; cd \"$T\"; make; rm -rf build",
+    "T=$(mktemp -d); cleanup() { rm -rf \"$T\"; }; trap cleanup EXIT; make",
+    "set -e; trap 'echo failed' ERR; cd /tmp && rm -rf y",
+    "S=/tmp/x; printf '%s\\n' \"$S\"; rm -rf $S/y",
+    "cd /tmp && rm -rf *",
+    "cd /tmp && cd a && make && cd .. && rm -rf a",
+    "cd src; make; cd /tmp; rm -rf y",
+    "(cd /tmp && rm -rf y)",
+    "S=/tmp/x; cd $S && rm -rf y",
+    "cd /tmp; ./server & sleep 1; rm -rf y",
+    "cd /home/x && rm -rf tmp/build",
+    "cd /tmp && sudo rm -rf y",
+    "sed -i 's/a/b/' /tmp/file.txt",
+    "sed -i 's/a$/b/' /tmp/f /tmp/g",
+    "sed -i.bak -e 's/a/b/' -e 's/c/d/' /tmp/f",
+    "sed -i '' 's/a/b/' /tmp/f",
+    "sed -ne '/a/p' -i /tmp/f",
+    "sed --in-place --expression 's/a/b/' tmp/f",
+    "S=/tmp/x; sed -i \"s/a/$B/\" $S/f",
+    "cd /tmp && sed -i 's/a/b/' f",
+    "find /tmp/build -name '*.o' -delete",
+    "find /tmp/x -name '*.o' -exec rm -f {} +",
+    "find /tmp/x -exec rm -rf /tmp/y \\;",
+    "find /tmp/x -type f -exec sed -i 's/a/b/' {} \\;",
+    "cd /tmp && find . -name '*.o' -delete",
 ]
 
 approve_commands = [
@@ -270,8 +464,17 @@ approve_commands = [
 ]
 
 
-def decision(command):
+@pytest.fixture(scope="session")
+def project(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("project")
+    (directory / "tmp" / "build").mkdir(parents=True)
+    return directory
+
+
+def decision(command, cwd=None):
     payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+    if cwd:
+        payload["cwd"] = str(cwd)
     result = subprocess.run(
         [sys.executable, str(HOOK)],
         input=json.dumps(payload),
@@ -286,15 +489,36 @@ def decision(command):
 
 
 @pytest.mark.parametrize("command", ask_commands)
-def test_asks(command):
-    assert decision(command) == "ask"
+def test_asks(command, project):
+    assert decision(command, project) == "ask"
 
 
 @pytest.mark.parametrize("command", pass_commands)
-def test_passes(command):
-    assert decision(command) is None
+def test_passes(command, project):
+    assert decision(command, project) is None
 
 
 @pytest.mark.parametrize("command", approve_commands)
-def test_approves(command):
-    assert decision(command) == "allow"
+def test_approves(command, project):
+    assert decision(command, project) == "allow"
+
+
+def test_asks_when_the_starting_directory_is_unknown():
+    assert decision("cd tmp/build; rm -rf y") == "ask"
+
+
+@pytest.mark.parametrize("path, expected", [
+    ("/home/x/project/tmp/y", None),
+    ("/home/x/project/sub/tmp/y", None),
+    ("/home/x/project/src", "ask"),
+    ("/home/x/project2/tmp/y", "ask"),
+    ("/home/x/tmp/y", "ask"),
+])
+def test_absolute_path_to_a_tmp_directory(path, expected):
+    assert decision(f"rm -rf {path}", "/home/x/project") == expected
+    assert decision(f"cd {path} && rm -rf z", "/home/x/project") == expected
+
+
+def test_asks_when_mktemp_would_fail(monkeypatch):
+    monkeypatch.setenv("TMPDIR", "/nonexistent")
+    assert decision("T=$(mktemp -d); rm -rf $T") == "ask"
